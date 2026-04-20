@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Kältemittel App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Supabase -->
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+
+  <style>
+    body {
+      font-family: Arial;
+      background: #0f172a;
+      color: white;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+    }
+
+    .card {
+      background: #1e293b;
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 15px;
+    }
+
+    input, button {
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      margin: 5px 0;
+      width: 100%;
+    }
+
+    button {
+      background: #22c55e;
+      color: white;
+      font-weight: bold;
+    }
+  </style>
+
+</head>
+<body>
+
+<h1>Kältemittel Tracker</h1>
+
+<div class="card">
+  <input id="barcode" placeholder="Barcode">
+  <input id="name" placeholder="Kältemittel (z.B. R404A)">
+  <input id="capacity" placeholder="Max kg">
+  <input id="content" placeholder="Aktuell kg">
+  <button onclick="addBottle()">Flasche speichern</button>
+</div>
+
+<div id="list"></div>
+
+<script>
+const SUPABASE_URL = "https://qymlregutzuqaoloeswb.supabase.co/rest/v1/
+";
+const SUPABASE_KEY = "sb_publishable_hYWLdyxupu4avlA8DN83Zw_zhe_1G77";
+
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function addBottle() {
+  const barcode = document.getElementById('barcode').value;
+  const name = document.getElementById('name').value;
+  const capacity = parseFloat(document.getElementById('capacity').value);
+  const content = parseFloat(document.getElementById('content').value);
+
+  await supabase.from('refrigerant_bottles').insert([{
+    barcode,
+    name,
+    capacity_kg: capacity,
+    content_kg: content
+  }]);
+
+  loadData();
+}
+
+async function loadData() {
+  const { data } = await supabase.from('refrigerant_bottles').select('*');
+
+  const list = document.getElementById('list');
+  list.innerHTML = "";
+
+  data.forEach(b => {
+    list.innerHTML += `
+      <div class="card">
+        <b>${b.name}</b><br>
+        ${b.content_kg} / ${b.capacity_kg} kg<br>
+        Barcode: ${b.barcode}
+      </div>
+    `;
+  });
+}
+
+loadData();
+</script>
+
+</body>
+</html>
